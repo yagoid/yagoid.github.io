@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     initActiveNav();
     initTabs();
+    initShotSwitch();
     initScrollProgress();
     initCopyEmail();
     initCustomCursor();
@@ -67,6 +68,14 @@ function setLanguage(lang) {
         if (translations[lang][key]) {
             el.innerHTML = translations[lang][key];
         }
+    });
+
+    // Translated attributes (aria-label / alt)
+    [['data-lang-aria', 'aria-label'], ['data-lang-alt', 'alt']].forEach(([src, attr]) => {
+        document.querySelectorAll(`[${src}]`).forEach(el => {
+            const value = translations[lang][el.getAttribute(src)];
+            if (value) el.setAttribute(attr, value);
+        });
     });
 
     document.documentElement.lang = lang;
@@ -172,6 +181,24 @@ function initTabs() {
             btn.classList.add('active');
             const panel = document.getElementById(btn.getAttribute('data-tab'));
             if (panel) panel.classList.add('active');
+        });
+    });
+}
+
+/* ────────────────────────────────────────────────────────────
+   PROJECT SCREENSHOT SWITCHER
+   ──────────────────────────────────────────────────────────── */
+function initShotSwitch() {
+    document.querySelectorAll('[data-shots]').forEach(media => {
+        const imgs = media.querySelectorAll('img[data-shot]');
+        const btns = media.querySelectorAll('.shot-btn');
+
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const shot = btn.getAttribute('data-shot');
+                imgs.forEach(img => { img.hidden = img.getAttribute('data-shot') !== shot; });
+                btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            });
         });
     });
 }

@@ -1174,6 +1174,32 @@ main {
     transform: scale(1.015);
 }
 
+.proj-image img[hidden] {
+    display: none;
+}
+
+.shot-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.shot-btn {
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.18s var(--ease);
+}
+
+.shot-btn:hover {
+    color: var(--text);
+}
+
+.shot-btn[aria-pressed="true"] {
+    color: var(--coral);
+}
+
 .proj-meta {
     display: flex;
     flex-direction: column;
