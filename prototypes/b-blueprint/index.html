@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Yago Iglesias · Software Engineer</title>
+    <!-- Prototype B · Blueprint: motion gate set before first paint -->
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('bp-motion');
+        document.documentElement.classList.add('bp-js');
+    </script>
+    <link rel="icon" href="../../img/yago_logo.svg">
+
+    <!-- FONTS: JetBrains Mono (structural) + Inter Tight (long body only) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Inter+Tight:wght@200;300;400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot" aria-hidden="true"></div>
+
+    <!-- SPLASH -->
+    <div class="splash" id="splash">
+        <div class="bp-splash" aria-hidden="true">
+            <span class="bp-splash-x"></span>
+            <span class="bp-splash-y"></span>
+            <span class="bp-splash-c bp-splash-tl">┌</span>
+            <span class="bp-splash-c bp-splash-tr">┐</span>
+            <span class="bp-splash-c bp-splash-bl">└</span>
+            <span class="bp-splash-c bp-splash-br">┘</span>
+            <span class="bp-splash-dim">sheet <b class="bp-splash-w">0000</b> × <b class="bp-splash-h">0000</b></span>
+            <span class="bp-splash-ref">ref · yid-portfolio · rev 3</span>
+        </div>
+        <div class="splash-inner">
+            <svg version="1.0" xmlns="http://www.w3.org/2000/svg" width="120pt" height="120pt"
+                viewBox="0 0 264.000000 241.000000" preserveAspectRatio="xMidYMid meet" id="splash-logo-svg">
+                <g transform="translate(0.000000,241.000000) scale(0.100000,-0.100000)" fill="var(--coral)"
+                    stroke="none">
+                    <path class="logo-path" d="M975 2306 c-107 -46 -124 -183 -34 -260 l41 -35 -4 -330 c-3 -320 -2
+                  -331 17 -350 11 -11 97 -64 190 -119 94 -55 169 -104 168 -108 -1 -5 -118
+                  -222 -260 -481 l-257 -473 -59 0 c-32 0 -57 4 -55 9 2 5 64 122 138 260 100
+                  185 140 251 153 251 54 0 117 67 117 125 0 40 -32 90 -69 110 -104 53 -219
+                  -59 -168 -163 13 -26 6 -41 -145 -322 -87 -162 -158 -304 -158 -317 0 -41 31
+                  -51 170 -52 l129 -2 24 38 c13 21 252 457 531 969 l508 930 43 12 c116 31 151
+                  181 60 261 -141 124 -349 -66 -229 -209 14 -17 24 -36 21 -44 -8 -21 -428
+                  -790 -437 -799 -4 -4 -81 36 -171 90 l-164 98 1 38 c0 20 1 161 2 312 2 234 4
+                  275 17 275 26 0 84 61 96 100 38 127 -94 239 -216 186z m103 -102 c31 -22 26
+                  -63 -10 -84 -25 -13 -31 -13 -55 0 -37 21 -42 62 -11 84 12 9 29 16 38 16 9 0
+                  26 -7 38 -16z m910 -20 c31 -21 26 -63 -9 -83 -58 -32 -121 45 -67 83 12 9 29
+                  16 38 16 9 0 26 -7 38 -16z m-960 -1387 c4 -20 -25 -34 -40 -19 -15 15 -1 44
+                  19 40 10 -2 19 -11 21 -21z" />
+                </g>
+            </svg>
+            <p class="splash-line">
+                <span class="splash-prompt">&gt;</span>
+                <span class="splash-typed bp-type" style="--n:25">initializing portfolio_v3</span><span class="caret">▌</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- SOCIAL SIDEBAR (desktop ≥1024px) -->
+    <aside class="social-rail" aria-label="Social links">
+        <ul>
+            <li><a href="https://github.com/yagoid" target="_blank" rel="noopener" aria-label="GitHub">
+                    <ion-icon name="logo-github"></ion-icon>
+                </a></li>
+            <li><a href="https://www.linkedin.com/in/yago-iglesias-d%C3%ADaz-4441b6198" target="_blank" rel="noopener"
+                    aria-label="LinkedIn">
+                    <ion-icon name="logo-linkedin"></ion-icon>
+                </a></li>
+            <li><a href="mailto:yago.igle@gmail.com" aria-label="Email">
+                    <ion-icon name="mail-outline"></ion-icon>
+                </a></li>
+        </ul>
+        <span class="rail-line" aria-hidden="true"></span>
+    </aside>
+
+    <!-- NAVBAR -->
+    <nav class="nav-main" id="navbar">
+        <div class="nav-inner">
+            <a href="javascript:location.reload()" class="nav-logo" aria-label="Home">
+                <img src="../../img/yago_logo.svg" alt="Yago logo">
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#sobre-mi" class="nav-link" data-section="sobre-mi">
+                        <span class="nav-num">01/</span><span data-lang="nav_about">about</span>
+                    </a></li>
+                <li><a href="#formacion" class="nav-link" data-section="formacion">
+                        <span class="nav-num">02/</span><span data-lang="nav_work">work</span>
+                    </a></li>
+                <li><a href="#proyectos" class="nav-link" data-section="proyectos">
+                        <span class="nav-num">03/</span><span data-lang="nav_projects">projects</span>
+                    </a></li>
+                <li><a href="#contacto" class="nav-link" data-section="contacto">
+                        <span class="nav-num">04/</span><span data-lang="nav_contact">contact</span>
+                    </a></li>
+                <li>
+                    <a href="../../documentos/CV_Yago_Iglesias_Diaz.pdf" class="nav-resume" target="_blank">
+                        <span data-lang="nav_resume">resume.pdf</span> <span class="ext-arrow">↗</span>
+                    </a>
+                </li>
+                <li>
+                    <button id="language-toggle" class="lang-toggle" aria-label="Switch language">
+                        [<span class="current-lang">ES</span>]
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero" id="inicio">
+            <div class="hero-bg" aria-hidden="true">
+                <svg viewBox="0 0 800 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" class="hero-blob">
+                    <g transform="translate(153.7273406982422, -6.034965515136719)">
+                        <path fill="#F1523F">
+                            <animate attributeName="d" dur="14000ms" repeatCount="indefinite"
+                                values="M411.5,295Q391,340,372,407.5Q353,475,289.5,445.5Q226,416,173,408.5Q120,401,100.5,350.5Q81,300,56,243Q31,186,76,144Q121,102,174,94.5Q227,87,285.5,65.5Q344,44,399.5,81Q455,118,443.5,184Q432,250,411.5,295Z;
+                                M417,291.5Q379,333,350.5,370.5Q322,408,272,426.5Q222,445,160.5,435Q99,425,67.5,369Q36,313,68.5,259.5Q101,206,103,144Q105,82,161,52Q217,22,278.5,37.5Q340,53,369,104Q398,155,426.5,202.5Q455,250,417,291.5Z;
+                                M411,300Q406,350,360.5,371Q315,392,269.5,410Q224,428,159.5,428.5Q95,429,91,363.5Q87,298,55,240.5Q23,183,83.5,155.5Q144,128,184,97Q224,66,278,68.5Q332,71,377,105Q422,139,419,194.5Q416,250,411,300Z;
+                                M411.5,295Q391,340,372,407.5Q353,475,289.5,445.5Q226,416,173,408.5Q120,401,100.5,350.5Q81,300,56,243Q31,186,76,144Q121,102,174,94.5Q227,87,285.5,65.5Q344,44,399.5,81Q455,118,443.5,184Q432,250,411.5,295Z">
+                            </animate>
+                        </path>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="hero-grid">
+                <div class="hero-main">
+                    <p class="eyebrow">// portfolio v3 · 2026</p>
+                    <h1 class="hero-name" aria-label="Yago Iglesias Díaz">
+                        <span class="hero-line">YAGO</span>
+                        <span class="hero-line">IGLESIAS</span>
+                        <span class="hero-line">DÍAZ <span class="hero-arrow">─────►</span> <span class="hero-tag">[&nbsp;SE&nbsp;]</span></span>
+                    </h1>
+
+                    <p class="hero-rule" aria-hidden="true">────────────────────────────────────────────────────</p>
+
+                    <p class="hero-cta">
+                        <a href="#sobre-mi" class="hero-cta-link">
+                            <span class="prompt">&gt;</span>
+                            <span data-lang="hero_cta">scroll(); // explore</span><span class="caret caret-blink">▌</span>
+                        </a>
+                    </p>
+                </div>
+
+                <aside class="hero-meta">
+                    <div class="meta-block">
+                        <span class="meta-key" data-lang="meta_role">ROLE</span>
+                        <span class="meta-val" data-lang="meta_role_val">software engineer</span>
+                    </div>
+                    <div class="meta-block">
+                        <span class="meta-key" data-lang="meta_company">COMPANY</span>
+                        <span class="meta-val">@indra sistemas</span>
+                    </div>
+                    <div class="meta-block">
+                        <span class="meta-key" data-lang="meta_location">LOCATION</span>
+                        <span class="meta-val">madrid, es</span>
+                    </div>
+                    <div class="meta-block">
+                        <span class="meta-key" data-lang="meta_status">STATUS</span>
+                        <span class="meta-val" data-lang="meta_status_val">building critical transport systems</span>
+                    </div>
+                    <div class="meta-block meta-availability">
+                        <span class="meta-dot"></span>
+                        <span data-lang="meta_open">open to collaborations</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 01 — ABOUT -->
+        <section class="section" id="sobre-mi">
+            <header class="section-head">
+                <div class="section-rule" aria-hidden="true">┌─ <span class="section-num">01</span> ──────────────────────────────────────────────────────────</div>
+                <h2 class="section-path">│ <span data-lang="path_about">~/about-me.md</span></h2>
+                <div class="section-rule-end" aria-hidden="true">└─</div>
+            </header>
+
+            <div class="about-grid">
+                <figure class="about-photo">
+                    <span class="bracket bracket-tl" aria-hidden="true">┌</span>
+                    <span class="bracket bracket-tr" aria-hidden="true">┐</span>
+                    <span class="bracket bracket-bl" aria-hidden="true">└</span>
+                    <span class="bracket bracket-br" aria-hidden="true">┘</span>
+                    <img src="../../img/foto_yago.jpg" alt="Yago Iglesias">
+                    <figcaption class="photo-caption">
+                        <span class="photo-key">file:</span>
+                        <span>yago.jpg</span>
+                    </figcaption>
+                </figure>
+
+                <div class="about-content">
+                    <div class="about-bio" data-lang="about_me_desc">
+                        <!-- Filled by translations.js -->
+                    </div>
+
+                    <h3 class="stack-heading">
+                        <span class="stack-comment">// stack</span>
+                        <span class="stack-line" aria-hidden="true">─────────────────</span>
+                    </h3>
+
+                    <div class="stack-grid">
+                        <div class="stack-col" data-cat="languages">
+                            <h4 class="stack-cat">LANGUAGES/</h4>
+                            <ul>
+                                <li>python</li>
+                                <li>c++</li>
+                                <li>javascript</li>
+                                <li>typescript</li>
+                                <li>sql</li>
+                            </ul>
+                        </div>
+                        <div class="stack-col" data-cat="frameworks">
+                            <h4 class="stack-cat">FRAMEWORKS/</h4>
+                            <ul>
+                                <li>react</li>
+                                <li>flask</li>
+                                <li>spring boot</li>
+                                <li>swiftui</li>
+                                <li>compose</li>
+                            </ul>
+                        </div>
+                        <div class="stack-col" data-cat="tools">
+                            <h4 class="stack-cat">TOOLS/</h4>
+                            <ul>
+                                <li>docker</li>
+                                <li>linux</li>
+                                <li>git</li>
+                                <li>computer vision</li>
+                                <li>blockchain</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 — WORK / EDUCATION -->
+        <section class="section" id="formacion">
+            <header class="section-head">
+                <div class="section-rule" aria-hidden="true">┌─ <span class="section-num">02</span> ──────────────────────────────────────────────────────────</div>
+                <h2 class="section-path">│ <span data-lang="path_work">~/career.log</span></h2>
+                <div class="section-rule-end" aria-hidden="true">└─</div>
+            </header>
+
+            <!-- TABS -->
+            <div class="tabs-nav" role="tablist">
+                <button class="tab-btn active" data-tab="experience" role="tab">
+                    [&nbsp;<span data-lang="tab_experience">work</span>&nbsp;]
+                </button>
+                <button class="tab-btn" data-tab="education" role="tab">
+                    [&nbsp;<span data-lang="tab_education">education</span>&nbsp;]
+                </button>
+                <button class="tab-btn" data-tab="others" role="tab">
+                    [&nbsp;<span data-lang="tab_others">other</span>&nbsp;]
+                </button>
+            </div>
+
+            <div class="tabs-content">
+                <!-- WORK -->
+                <div class="tab-panel active" id="experience" role="tabpanel">
+                    <div class="cards-grid">
+
+                        <!-- Indra -->
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date" data-lang="job_indra_date">2024 — present</span>
+                            </header>
+                            <p class="term-path"><span class="term-company">@indra-sistemas/</span><span class="term-file">role.json</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="job_indra_title">Software Engineer</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li data-lang="job_indra_desc1"></li>
+                                <li data-lang="job_indra_desc2"></li>
+                                <li data-lang="job_indra_desc3"></li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>computer-vision</li>
+                                <li>python</li>
+                                <li>linux</li>
+                                <li>docker</li>
+                                <li>ai</li>
+                            </ul>
+                        </article>
+
+                        <!-- I2A -->
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date" data-lang="job1_date">2023 — 2025</span>
+                            </header>
+                            <p class="term-path"><span class="term-company">@i2a-proyectos/</span><span class="term-file">role.json</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="job1_title">Frontend Developer</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li data-lang="job1_desc1"></li>
+                                <li data-lang="job1_desc2"></li>
+                                <li data-lang="job1_desc3"></li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>swift</li>
+                                <li>swiftui</li>
+                                <li>ios</li>
+                                <li>kotlin</li>
+                                <li>compose</li>
+                                <li>android</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- EDUCATION -->
+                <div class="tab-panel" id="education" role="tabpanel">
+                    <div class="cards-grid">
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date">2020 — 2024</span>
+                            </header>
+                            <p class="term-path">@universidad-europea/<span class="term-file">degree.json</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="edu1_title">Computer Engineering</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li data-lang="edu1_desc1"></li>
+                                <li data-lang="edu1_desc2"></li>
+                                <li data-lang="edu1_desc3"></li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>c++</li>
+                                <li>python</li>
+                                <li>sql</li>
+                                <li>ai</li>
+                                <li>blockchain</li>
+                                <li>html/css/js</li>
+                            </ul>
+                        </article>
+
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date">2018 — 2020</span>
+                            </header>
+                            <p class="term-path">@universidad-europea/<span class="term-file">dam.json</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="edu2_title">Higher Technician — DAM</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li data-lang="edu2_desc1"></li>
+                                <li data-lang="edu2_desc2"></li>
+                                <li data-lang="edu2_desc3"></li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>java</li>
+                                <li>android</li>
+                                <li>linux</li>
+                                <li>html/css</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- OTHER -->
+                <div class="tab-panel" id="others" role="tabpanel">
+                    <div class="cards-grid">
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date" data-lang="edu_online_date">2020 — present</span>
+                            </header>
+                            <p class="term-path">@udemy-mastermind/<span class="term-file">courses.log</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="tab_online">Courses / R&amp;D</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li>Smart Contracts with Solidity.</li>
+                                <li>Ethical Hacking.</li>
+                                <li>Advanced Python.</li>
+                                <li>Network auditing.</li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>solidity</li>
+                                <li>ethical-hacking</li>
+                                <li>networks</li>
+                            </ul>
+                        </article>
+
+                        <article class="term-card">
+                            <header class="term-header">
+                                <span class="term-dots" aria-hidden="true">●&nbsp;●&nbsp;●</span>
+                                <span class="term-divider" aria-hidden="true">─────────────</span>
+                                <span class="term-date">2021</span>
+                            </header>
+                            <p class="term-path">@personal/<span class="term-file">trading.log</span></p>
+                            <hr class="term-rule">
+                            <h3 class="term-title">
+                                <span class="prompt">&gt;</span>
+                                <span data-lang="edu3_title">Financial Trading</span>
+                            </h3>
+                            <ul class="term-desc">
+                                <li data-lang="edu3_desc1"></li>
+                                <li data-lang="edu3_desc2"></li>
+                            </ul>
+                            <hr class="term-rule">
+                            <ul class="term-tags">
+                                <li>finance</li>
+                                <li>macroeconomics</li>
+                                <li>crypto</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 — PROJECTS -->
+        <section class="section" id="proyectos">
+            <header class="section-head">
+                <div class="section-rule" aria-hidden="true">┌─ <span class="section-num">03</span> ──────────────────────────────────────────────────────────</div>
+                <h2 class="section-path">│ <span data-lang="path_projects">~/projects/</span></h2>
+                <div class="section-rule-end" aria-hidden="true">└─</div>
+            </header>
+
+            <!-- FEATURED PROJECTS -->
+            <div class="featured-list">
+
+                <!-- 001 NOTEFLOW -->
+                <article class="proj-card">
+                    <header class="proj-header">
+                        <span class="proj-num">001</span>
+                        <span class="proj-line" aria-hidden="true">───────────────────────────────</span>
+                        <span class="proj-name">noteflow.app</span>
+                    </header>
+                    <div class="proj-body">
+                        <div class="proj-media" data-shots>
+                            <a class="proj-image" href="https://yagoid.github.io/noteflow/" target="_blank" rel="noopener" aria-label="Open NoteFlow landing page">
+                                <span class="b b-tl" aria-hidden="true">┌</span>
+                                <span class="b b-tr" aria-hidden="true">┐</span>
+                                <span class="b b-bl" aria-hidden="true">└</span>
+                                <span class="b b-br" aria-hidden="true">┘</span>
+                                <img src="../../img/noteflow-editor.png" alt="NoteFlow: markdown note editor" data-lang-alt="proj_noteflow_shot_editor_alt" data-shot="0">
+                                <img src="../../img/noteflow-brain.png" alt="NoteFlow: The Brain, 3D knowledge graph" data-lang-alt="proj_noteflow_shot_brain_alt" data-shot="1" loading="lazy" hidden>
+                            </a>
+                            <div class="shot-switch" role="group" aria-label="NoteFlow screenshots" data-lang-aria="proj_noteflow_shots_label">
+                                <button type="button" class="shot-btn" data-shot="0" aria-pressed="true" aria-label="Show editor screenshot" data-lang-aria="proj_noteflow_shot_editor_aria">[ 01 <span data-lang="proj_noteflow_shot_editor">editor</span> ]</button>
+                                <button type="button" class="shot-btn" data-shot="1" aria-pressed="false" aria-label="Show The Brain 3D graph screenshot" data-lang-aria="proj_noteflow_shot_brain_aria">[ 02 <span data-lang="proj_noteflow_shot_brain">brain 3d</span> ]</button>
+                            </div>
+                        </div>
+                        <div class="proj-meta">
+                            <div class="meta-row"><span class="mk">TYPE/</span><span class="mv">desktop app · cli · ai agents · cloud sync</span></div>
+                            <div class="meta-row"><span class="mk">STACK/</span><span class="mv">electron · react · typescript · node · sqlite-vec</span></div>
+                            <div class="meta-row"><span class="mk">YEAR/</span><span class="mv">2025 — 2026</span></div>
+                            <div class="meta-row"><span class="mk">ROLE/</span><span class="mv" data-lang="proj_role_solo">solo · product · architecture</span></div>
+                            <div class="meta-row"><span class="mk">LINK/</span>
+                                <span class="mv mv-links">
+                                    <a class="mv-link" href="https://yagoid.github.io/noteflow/" target="_blank" rel="noopener">[ web ↗ ]</a>
+                                    <a class="mv-link" href="https://github.com/yagoid/noteflow" target="_blank" rel="noopener">[ github ↗ ]</a>
+                                    <a class="mv-link" href="https://github.com/yagoid/noteflow/releases/latest" target="_blank" rel="noopener">[ download ↗ ]</a>
+                                </span>
+                            </div>
+                            <p class="proj-desc" data-lang="proj_noteflow_desc"></p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 002 KEYCHAIN -->
+                <article class="proj-card">
+                    <header class="proj-header">
+                        <span class="proj-num">002</span>
+                        <span class="proj-line" aria-hidden="true">───────────────────────────────</span>
+                        <span class="proj-name">keychain.app</span>
+                    </header>
+                    <div class="proj-body">
+                        <a class="proj-image" href="../../documentos/Memoria TFG Keychain.pdf" target="_blank" aria-label="Open Keychain memoria">
+                            <span class="b b-tl" aria-hidden="true">┌</span>
+                            <span class="b b-tr" aria-hidden="true">┐</span>
+                            <span class="b b-bl" aria-hidden="true">└</span>
+                            <span class="b b-br" aria-hidden="true">┘</span>
+                            <img src="../../img/keychain.png" alt="Keychain app">
+                        </a>
+                        <div class="proj-meta">
+                            <div class="meta-row"><span class="mk">TYPE/</span><span class="mv">web · blockchain</span></div>
+                            <div class="meta-row"><span class="mk">STACK/</span><span class="mv">react · flask · python · aes256 · kdf</span></div>
+                            <div class="meta-row"><span class="mk">YEAR/</span><span class="mv">2024</span></div>
+                            <div class="meta-row"><span class="mk">ROLE/</span><span class="mv" data-lang="proj_role_full">full-stack · architecture</span></div>
+                            <div class="meta-row"><span class="mk">LINK/</span>
+                                <span class="mv-links">
+                                    <a class="mv mv-link" href="https://yagoid.es/keychain/" target="_blank" rel="noopener">[ app ↗ ]</a>
+                                    <a class="mv mv-link" href="https://github.com/yagoid/Keychain" target="_blank" rel="noopener">[ github ↗ ]</a>
+                                    <a class="mv mv-link" href="../../documentos/Memoria TFG Keychain.pdf" target="_blank">[ memoria.pdf ↗ ]</a>
+                                </span>
+                            </div>
+                            <p class="proj-desc" data-lang="proj_keychain_desc"></p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 003 WATCHDOG -->
+                <article class="proj-card">
+                    <header class="proj-header">
+                        <span class="proj-num">003</span>
+                        <span class="proj-line" aria-hidden="true">───────────────────────────────</span>
+                        <span class="proj-name">watchdog.sec</span>
+                    </header>
+                    <div class="proj-body">
+                        <a class="proj-image" href="https://yagoid.github.io/watchdog/" target="_blank" rel="noopener" aria-label="Open Watchdog web page">
+                            <span class="b b-tl" aria-hidden="true">┌</span>
+                            <span class="b b-tr" aria-hidden="true">┐</span>
+                            <span class="b b-bl" aria-hidden="true">└</span>
+                            <span class="b b-br" aria-hidden="true">┘</span>
+                            <img src="../../img/watchdog.png" alt="Watchdog app">
+                        </a>
+                        <div class="proj-meta">
+                            <div class="meta-row"><span class="mk">TYPE/</span><span class="mv">security · behavioral monitoring</span></div>
+                            <div class="meta-row"><span class="mk">STACK/</span><span class="mv">rust · windows etw · authenticode</span></div>
+                            <div class="meta-row"><span class="mk">YEAR/</span><span class="mv">2026</span></div>
+                            <div class="meta-row"><span class="mk">ROLE/</span><span class="mv" data-lang="proj_role_solo">solo · product · architecture</span></div>
+                            <div class="meta-row"><span class="mk">LINK/</span>
+                                <span class="mv mv-links">
+                                    <a class="mv-link" href="https://yagoid.github.io/watchdog/" target="_blank" rel="noopener">[ web ↗ ]</a>
+                                    <a class="mv-link" href="https://github.com/yagoid/watchdog" target="_blank" rel="noopener">[ github ↗ ]</a>
+                                </span>
+                            </div>
+                            <p class="proj-desc" data-lang="proj_watchdog_desc"></p>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- OTHER PROJECTS -->
+            <div class="other-projects">
+                <h3 class="other-heading">
+                    <span class="stack-comment">// other_projects/</span>
+                    <span class="stack-line" aria-hidden="true">─────────────────</span>
+                </h3>
+
+                <div class="repo-grid">
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">easytable</span>
+                            <a class="repo-link" href="https://github.com/yagoid/EasyTable" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_easytable_desc"></p>
+                        <ul class="repo-tags">
+                            <li>c++</li>
+                            <li>esp32</li>
+                            <li>iot</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">meraki-android</span>
+                            <span class="repo-links">
+                                <a class="repo-link" href="https://github.com/yagoid/Meraki" target="_blank" aria-label="GitHub repo">↗</a>
+                                <a class="repo-link" href="https://play.google.com/store/apps/details?id=uem.dam.meraki&gl=ES" target="_blank" aria-label="Play Store"><ion-icon name="logo-google-playstore"></ion-icon></a>
+                            </span>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_meraki_desc"></p>
+                        <ul class="repo-tags">
+                            <li>java</li>
+                            <li>android</li>
+                            <li>firebase</li>
+                            <li>maps</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">machine-learning</span>
+                            <a class="repo-link" href="https://github.com/yagoid/MachineLearning" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_ml_desc"></p>
+                        <ul class="repo-tags">
+                            <li>python</li>
+                            <li>jupyter</li>
+                            <li>kaggle</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">python-compiler</span>
+                            <a class="repo-link" href="https://github.com/yagoid/compilador-python" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_compiler_desc"></p>
+                        <ul class="repo-tags">
+                            <li>c</li>
+                            <li>assembly</li>
+                            <li>yacc</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">smart-contracts</span>
+                            <a class="repo-link" href="https://github.com/yagoid/smart-contracts" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_smart_desc"></p>
+                        <ul class="repo-tags">
+                            <li>solidity</li>
+                            <li>ethereum</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">safejail</span>
+                            <a class="repo-link" href="https://github.com/yagoid/SafeJail" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_safejail_desc"></p>
+                        <ul class="repo-tags">
+                            <li>java</li>
+                            <li>eclipse</li>
+                            <li>db</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">octans-nfts</span>
+                            <a class="repo-link" href="https://github.com/yagoid/octansNFTs" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_octans_desc"></p>
+                        <ul class="repo-tags">
+                            <li>ethereum</li>
+                            <li>react</li>
+                            <li>solidity</li>
+                        </ul>
+                    </article>
+
+                    <article class="repo-card">
+                        <header class="repo-head">
+                            <span class="repo-dot" aria-hidden="true"></span>
+                            <span class="repo-name">nutrilog</span>
+                            <a class="repo-link" href="https://github.com/yagoid/NutriLog" target="_blank" aria-label="GitHub repo">↗</a>
+                        </header>
+                        <p class="repo-desc" data-lang="proj_nutrilog_desc"></p>
+                        <ul class="repo-tags">
+                            <li>angular</li>
+                            <li>flask</li>
+                            <li>typescript</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 — CONTACT -->
+        <section class="section section-contact" id="contacto">
+            <header class="section-head">
+                <div class="section-rule" aria-hidden="true">┌─ <span class="section-num">04</span> ──────────────────────────────────────────────────────────</div>
+                <h2 class="section-path">│ <span data-lang="path_contact">~/contact.sh</span></h2>
+                <div class="section-rule-end" aria-hidden="true">└─</div>
+            </header>
+
+            <div class="contact-block">
+                <p class="contact-prompt">
+                    <span class="prompt">&gt;</span>
+                    <span data-lang="contact_pre">What's next?</span>
+                </p>
+
+                <h2 class="contact-title" data-lang="contact_title">Get in touch</h2>
+
+                <p class="contact-text" data-lang="contact_text"></p>
+
+                <div class="contact-mail">
+                    <span class="mail-prompt" aria-hidden="true">$</span>
+                    <span class="mail-cmd">mail </span>
+                    <a href="mailto:yago.igle@gmail.com" class="mail-addr">yago.igle@gmail.com</a>
+                    <button class="mail-copy" id="mail-copy" data-lang="copy_email" aria-label="Copy email">[ copy ]</button>
+                </div>
+
+                <a href="mailto:yago.igle@gmail.com" class="contact-btn">
+                    <span data-lang="contact_btn">send_message</span> <span class="ext-arrow">→</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-rule" aria-hidden="true">─────────────────────────────────────────────────────────────────────</div>
+        <div class="footer-inner">
+            <p class="footer-text">
+                <span class="prompt">$</span>
+                <span data-lang="footer_text">Designed & built by Yago Iglesias Díaz</span>
+                <span class="footer-sep">·</span>
+                <span class="footer-version">v3.2026</span>
+            </p>
+            <a href="https://yagoid.es/portfolio_v1/" target="_blank" rel="noopener" class="archive-link">v1 archive ↗</a>
+            <ul class="footer-social">
+                <li><a href="https://github.com/yagoid" target="_blank" rel="noopener" aria-label="GitHub"><ion-icon name="logo-github"></ion-icon></a></li>
+                <li><a href="https://www.linkedin.com/in/yago-iglesias-d%C3%ADaz-4441b6198" target="_blank" rel="noopener" aria-label="LinkedIn"><ion-icon name="logo-linkedin"></ion-icon></a></li>
+                <li><a href="mailto:yago.igle@gmail.com" aria-label="Email"><ion-icon name="mail-outline"></ion-icon></a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- LIBS -->
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+    <!-- APP -->
+    <script src="translations.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
