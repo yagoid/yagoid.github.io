@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo 02 · VOLCADO · Yago Iglesias</title>
+    <link rel="icon" href="../img/yago_logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           PROTOTIPO 02 — VOLCADO (core dump)
+           Brutalismo de terminal: negro puro, blanco puro, coral como único
+           color. Paneles TUI con bordes de 2px, barra lateral tipo "htop",
+           línea de estado tipo vim. Movimiento: arranque, descifrado de texto,
+           glitch por cortes, inversión CRT y cursor de bloque en rejilla.
+           ===================================================================== */
+        :root {
+            --bg: #000;
+            --fg: #F2F2F2;
+            --dim: #7A7A7A;
+            --coral: #F1523F;
+            --line: 2px solid var(--fg);
+            --pix: 'VT323', monospace;
+            --mono: 'IBM Plex Mono', ui-monospace, monospace;
+            --side: 280px;
+            --status: 30px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-padding-top: 20px; }
+        body { background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+        a { color: inherit; }
+        ul { list-style: none; }
+        img { display: block; max-width: 100%; }
+        ::selection { background: var(--coral); color: var(--bg); }
+        .c { color: var(--coral); }
+        .d { color: var(--dim); }
+
+        /* Líneas de barrido CRT */
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 300;
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
+        }
+
+        /* ---------- Arranque ---------- */
+        .boot {
+            position: fixed; inset: 0; z-index: 400; background: var(--bg); padding: 28px;
+            font-family: var(--pix); font-size: 24px; line-height: 1.15; overflow: hidden; cursor: pointer;
+        }
+        .boot.gone { display: none; }
+        .boot .ok { color: var(--bg); background: var(--fg); padding: 0 6px; }
+        .boot .skip { position: absolute; right: 28px; bottom: 20px; color: var(--dim); font-size: 20px; }
+
+        /* ---------- Barra lateral ---------- */
+        .side {
+            position: fixed; top: 0; left: 0; bottom: var(--status); width: var(--side); z-index: 50;
+            border-right: var(--line); display: flex; flex-direction: column; background: var(--bg);
+        }
+        .side-head { padding: 14px 16px; border-bottom: var(--line); font-family: var(--pix); font-size: 26px; line-height: 1; }
+        .side-head small { display: block; font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 6px; }
+        .proc-h { display: grid; grid-template-columns: 34px 1fr 54px; padding: 6px 16px; font-size: 11px; font-weight: 700; background: var(--fg); color: var(--bg); }
+        .proc { display: grid; grid-template-columns: 34px 1fr 54px; padding: 8px 16px; text-decoration: none; font-size: 13px; border-bottom: 1px dashed #333; position: relative; }
+        .proc .bar { color: var(--dim); font-size: 11px; text-align: right; }
+        .proc:hover { color: var(--coral); }
+        .proc.active { background: var(--fg); color: var(--bg); font-weight: 700; }
+        .proc.active .bar { color: var(--bg); }
+        .proc.active::before { content: '▶'; position: absolute; left: 3px; color: var(--coral); }
+        .side-links { margin-top: auto; border-top: var(--line); }
+        .side-links a { display: block; padding: 8px 16px; text-decoration: none; border-bottom: 1px dashed #333; }
+        .side-links a:hover { background: var(--coral); color: var(--bg); }
+        .keys { padding: 10px 16px; font-size: 11px; color: var(--dim); }
+        .keys kbd { font-family: inherit; border: 1px solid var(--dim); padding: 0 4px; color: var(--fg); }
+
+        /* ---------- Línea de estado ---------- */
+        .status {
+            position: fixed; left: 0; right: 0; bottom: 0; height: var(--status); z-index: 60;
+            display: flex; align-items: stretch; font-size: 12px; font-weight: 700; border-top: var(--line); background: var(--bg);
+        }
+        .status > span { display: flex; align-items: center; padding: 0 12px; border-right: var(--line); white-space: nowrap; }
+        .status .mode { background: var(--coral); color: var(--bg); }
+        .status .path { flex: 1; }
+        .status .bar { letter-spacing: -1px; }
+
+        /* ---------- Main ---------- */
+        main { margin-left: var(--side); padding: 24px 28px calc(var(--status) + 40px); }
+        .pane { border: var(--line); position: relative; margin-top: 48px; padding: 34px 24px 28px; }
+        .pane-title {
+            position: absolute; top: -13px; left: 18px; background: var(--bg); padding: 0 8px;
+            font-weight: 700; font-size: 14px; line-height: 24px;
+        }
+        .pane-title::before { content: '┤ '; }
+        .pane-title::after { content: ' ├'; }
+        .pane-corner { position: absolute; top: -13px; right: 18px; background: var(--bg); padding: 0 8px; font-size: 12px; color: var(--dim); line-height: 24px; }
+
+        h2.big {
+            font-family: var(--pix); font-weight: 400; font-size: clamp(64px, 10vw, 150px); line-height: .8; text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        /* ---------- HERO ---------- */
+        .hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 0; border: var(--line); min-height: calc(100vh - 80px); }
+        .hero-main { padding: 28px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; border-right: var(--line); }
+        .hero h1 {
+            font-family: var(--pix); font-weight: 400; font-size: clamp(72px, 10vw, 200px); line-height: .78; text-transform: uppercase;
+        }
+        .hero h1 span { display: block; }
+        .hero h1 .inv { background: var(--fg); color: var(--bg); display: inline-block; padding: 0 12px; }
+        .hero-cmd { font-size: 16px; margin-top: 24px; }
+        .caret { display: inline-block; width: .6em; height: 1.1em; background: var(--coral); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .hero-side { display: flex; flex-direction: column; }
+        .ascii-wrap { flex: 1; border-bottom: var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; min-height: 300px; }
+        .ascii { font-family: var(--mono); font-size: 7px; line-height: 7px; letter-spacing: 0; white-space: pre; color: var(--fg); }
+        .ascii-fallback { filter: grayscale(1) contrast(3) brightness(.9); image-rendering: pixelated; width: 100%; }
+        .kv { font-size: 13px; }
+        .kv div { display: grid; grid-template-columns: 100px 1fr; border-bottom: 1px dashed #333; padding: 6px 14px; }
+        .kv dt { color: var(--dim); }
+        .kv .live { background: var(--coral); color: var(--bg); font-weight: 700; border: 0; }
+
+        /* ---------- ABOUT ---------- */
+        .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; }
+        .about p { margin-bottom: 14px; max-width: 64ch; }
+        .about p::before { content: '> '; color: var(--coral); font-weight: 700; }
+        table.ls { width: 100%; border-collapse: collapse; font-size: 13px; align-self: start; }
+        table.ls th { text-align: left; background: var(--fg); color: var(--bg); padding: 4px 10px; }
+        table.ls td { padding: 4px 10px; border-bottom: 1px dashed #333; }
+        table.ls tr:hover td { background: var(--coral); color: var(--bg); }
+
+        /* ---------- CAREER ---------- */
+        .tabs { display: flex; gap: 0; border: var(--line); width: max-content; max-width: 100%; margin-bottom: 24px; }
+        .tab { font: inherit; font-weight: 700; color: var(--fg); background: none; border: 0; border-right: var(--line); padding: 8px 16px; cursor: pointer; }
+        .tab:last-child { border-right: 0; }
+        .tab kbd { font-family: inherit; color: var(--coral); margin-right: 6px; }
+        .tab[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+        .tab:hover:not([aria-selected="true"]) { background: #1a1a1a; }
+        .panel { display: none; }
+        .panel.on { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .panel.loading { display: block; font-family: var(--pix); font-size: 32px; }
+        .job { border: var(--line); }
+        .job header { display: flex; justify-content: space-between; border-bottom: var(--line); font-size: 12px; font-weight: 700; }
+        .job header span { padding: 6px 12px; }
+        .job header span:last-child { background: var(--fg); color: var(--bg); }
+        .job h3 { font-family: var(--pix); font-weight: 400; font-size: 46px; line-height: .9; padding: 14px 12px 2px; text-transform: uppercase; }
+        .job .org { color: var(--coral); padding: 0 12px 10px; font-weight: 700; }
+        .job ul.desc { padding: 0 12px 12px; }
+        .job ul.desc li { padding-left: 20px; position: relative; margin-bottom: 6px; }
+        .job ul.desc li::before { content: '+'; position: absolute; left: 0; color: var(--coral); font-weight: 700; }
+        .job .tags { border-top: 1px dashed #444; padding: 8px 12px; font-size: 12px; color: var(--dim); }
+
+        /* ---------- PROJECTS ---------- */
+        .proj { display: grid; grid-template-columns: 90px 1.2fr 1fr; border: var(--line); margin-bottom: 24px; text-decoration: none; }
+        .proj-id { font-family: var(--pix); font-size: 60px; line-height: 1; padding: 12px; border-right: var(--line); writing-mode: vertical-rl; transform: rotate(180deg); text-align: right; }
+        .proj-shot { border-right: var(--line); overflow: hidden; background: #111; display: block; align-self: stretch; }
+        .proj-shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; border-bottom: var(--line); filter: url(#onebit); transition: filter 0s; }
+        .proj:hover .proj-shot img { filter: none; }
+        .proj:hover .proj-id { background: var(--coral); color: var(--bg); }
+        .proj-info { padding: 18px; }
+        .proj-info h3 { font-family: var(--pix); font-weight: 400; font-size: 64px; line-height: .85; text-transform: uppercase; }
+        .proj-info .meta { font-size: 12px; color: var(--dim); margin: 8px 0 12px; }
+        .proj-info .meta b { color: var(--fg); }
+        .proj-info p { font-size: 13px; }
+        .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .lnk { text-decoration: none; font-weight: 700; font-size: 13px; border: var(--line); padding: 3px 10px; }
+        .lnk:hover { background: var(--fg); color: var(--bg); }
+
+        .repos { border: var(--line); }
+        .repo { display: grid; grid-template-columns: 22ch 1fr 22ch 3ch; gap: 16px; padding: 8px 14px; border-bottom: 1px dashed #333; text-decoration: none; font-size: 13px; align-items: baseline; }
+        .repo:last-child { border-bottom: 0; }
+        .repo b { font-weight: 700; }
+        .repo .t { color: var(--dim); font-size: 12px; }
+        .repo:hover { background: var(--fg); color: var(--bg); }
+        .repo:hover .t { color: var(--bg); }
+        .repo:hover b { background: var(--coral); }
+        .repos-h { display: grid; grid-template-columns: 22ch 1fr 22ch 3ch; gap: 16px; padding: 6px 14px; background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 700; }
+
+        /* ---------- CONTACT ---------- */
+        .contact-cmd { font-family: var(--pix); font-size: clamp(36px, 6vw, 84px); line-height: 1; word-break: break-all; }
+        .contact-cmd a { text-decoration: none; background: var(--coral); color: var(--bg); padding: 0 10px; }
+        .contact-cmd a:hover { background: var(--fg); }
+        .contact p { max-width: 60ch; margin: 18px 0; }
+        .yank { font: inherit; font-weight: 700; background: none; color: var(--fg); border: var(--line); padding: 6px 14px; cursor: pointer; }
+        .yank:hover { background: var(--fg); color: var(--bg); }
+
+        footer { margin-top: 48px; font-size: 12px; color: var(--dim); }
+
+        /* ---------- Glitch por cortes (hover) ---------- */
+        .glitch { position: relative; display: inline-block; }
+        .glitch::before, .glitch::after {
+            content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; background: var(--bg);
+        }
+        .glitch::before { color: var(--coral); }
+        .glitch::after { color: var(--fg); }
+        .glitch:hover::before { opacity: 1; animation: slice1 .35s steps(1) infinite; }
+        .glitch:hover::after { opacity: 1; animation: slice2 .35s steps(1) infinite; }
+        @keyframes slice1 {
+            0% { clip-path: inset(10% 0 70% 0); transform: translate(-8px, 0); }
+            25% { clip-path: inset(55% 0 20% 0); transform: translate(10px, 0); }
+            50% { clip-path: inset(30% 0 50% 0); transform: translate(-4px, 0); }
+            75% { clip-path: inset(80% 0 5% 0); transform: translate(6px, 0); }
+        }
+        @keyframes slice2 {
+            0% { clip-path: inset(65% 0 15% 0); transform: translate(6px, 0); }
+            25% { clip-path: inset(5% 0 85% 0); transform: translate(-10px, 0); }
+            50% { clip-path: inset(40% 0 40% 0); transform: translate(8px, 0); }
+            75% { clip-path: inset(20% 0 65% 0); transform: translate(-6px, 0); }
+        }
+
+        /* ---------- Entrada de panel: destello invertido + barrido por líneas ---------- */
+        .js .pane:not(.in) { clip-path: inset(0 0 100% 0); }
+        .js .pane.in { animation: crt .5s steps(8) both; }
+        @keyframes crt {
+            0% { clip-path: inset(0 0 100% 0); background: var(--fg); }
+            12% { background: var(--fg); }
+            25% { background: var(--bg); }
+            100% { clip-path: inset(-20px -20px -20px -20px); background: var(--bg); }
+        }
+
+        /* Limpieza de pantalla al saltar de sección */
+        .wipe { position: fixed; inset: 0 0 var(--status) var(--side); z-index: 200; pointer-events: none; display: grid; grid-template-rows: repeat(12, 1fr); }
+        .wipe i { background: var(--fg); transform: scaleX(0); transform-origin: left; }
+        .wipe.run i { animation: bars .42s steps(4) both; animation-delay: calc(var(--k) * 18ms); }
+        @keyframes bars { 0% { transform: scaleX(0); } 45%, 55% { transform: scaleX(1); } 100% { transform: scaleX(1); transform-origin: right; opacity: 0; } }
+
+        /* Cursor de bloque en rejilla de caracteres */
+        .block {
+            position: fixed; left: 0; top: 0; width: 12px; height: 22px; background: var(--fg); mix-blend-mode: difference;
+            pointer-events: none; z-index: 350; display: none; opacity: 0;
+        }
+        @media (hover: hover) and (pointer: fine) { .block { display: block; } }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1280px) {
+            .hero { grid-template-columns: 1fr; min-height: 0; }
+            .hero-main { border-right: 0; border-bottom: var(--line); min-height: 60vh; }
+            .hero-side { display: grid; grid-template-columns: auto 1fr; }
+            .ascii-wrap { border-bottom: 0; border-right: var(--line); min-height: 0; }
+            .kv { align-self: end; }
+        }
+        @media (max-width: 960px) {
+            .hero-side { grid-template-columns: 1fr; }
+            .ascii-wrap { border-right: 0; border-bottom: var(--line); }
+            :root { --side: 0px; }
+            .side { position: static; width: auto; border-right: 0; border-bottom: var(--line); }
+            .side-links, .keys { display: none; }
+            .wipe { left: 0; }
+            main { padding: 16px 14px calc(var(--status) + 30px); }
+            .hero { grid-template-columns: 1fr; }
+            .hero-main { border-right: 0; border-bottom: var(--line); }
+            .about, .panel.on { grid-template-columns: 1fr; }
+            .proj { grid-template-columns: 1fr; }
+            .proj-id { writing-mode: horizontal-tb; transform: none; border-right: 0; border-bottom: var(--line); text-align: left; }
+            .proj-shot { border-right: 0; border-bottom: var(--line); }
+            .repo, .repos-h { grid-template-columns: 1fr; gap: 2px; }
+            .repos-h { display: none; }
+            .status .clock, .status .mode { display: none; }
+        }
+
+        /* ---------- Movimiento reducido ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .js .pane:not(.in) { clip-path: none; }
+            .boot, .wipe, .block { display: none !important; }
+            .caret { opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+    <script>document.body.classList.add('js');</script>
+
+    <!-- Filtro 1-bit para las capturas de proyecto -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="onebit" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" />
+            <feComponentTransfer>
+                <feFuncR type="discrete" tableValues="0 1 1 1 1" />
+                <feFuncG type="discrete" tableValues="0 1 1 1 1" />
+                <feFuncB type="discrete" tableValues="0 1 1 1 1" />
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <div class="boot" id="boot" aria-hidden="true"><div id="boot-log"></div><span class="skip">[ click / tecla para saltar ]</span></div>
+    <div class="wipe" id="wipe" aria-hidden="true"></div>
+    <div class="block" id="block" aria-hidden="true"></div>
+
+    <aside class="side">
+        <div class="side-head"><a href="index.html" style="text-decoration:none">yago@portfolio:~$</a><small>htop — 4 procesos · v3.2026</small></div>
+        <div class="proc-h"><span>PID</span><span>COMMAND</span><span style="text-align:right">%CPU</span></div>
+        <nav aria-label="Secciones">
+            <a class="proc" href="#inicio" data-path="~/" ><span>00</span><span>init</span><span class="bar">░░░░</span></a>
+            <a class="proc" href="#sobre-mi" data-path="~/about-me.md"><span>01</span><span>about-me.md</span><span class="bar">░░░░</span></a>
+            <a class="proc" href="#formacion" data-path="~/career.log"><span>02</span><span>career.log</span><span class="bar">░░░░</span></a>
+            <a class="proc" href="#proyectos" data-path="~/projects/"><span>03</span><span>projects/</span><span class="bar">░░░░</span></a>
+            <a class="proc" href="#contacto" data-path="~/contact.sh"><span>04</span><span>contact.sh</span><span class="bar">░░░░</span></a>
+        </nav>
+        <div class="side-links">
+            <a href="../documentos/CV_Yago_Iglesias_Diaz.pdf" target="_blank">↗ resume.pdf</a>
+            <a href="https://github.com/yagoid" target="_blank" rel="noopener">↗ github</a>
+            <a href="https://www.linkedin.com/in/yago-iglesias-d%C3%ADaz-4441b6198" target="_blank" rel="noopener">↗ linkedin</a>
+        </div>
+        <div class="keys"><kbd>j</kbd>/<kbd>k</kbd> sección · <kbd>1</kbd>-<kbd>3</kbd> pestañas</div>
+    </aside>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero" id="inicio">
+            <div class="hero-main">
+                <p class="d">// portfolio v3 · 2026 · core dump</p>
+                <h1 aria-label="Yago Iglesias Díaz">
+                    <span class="glitch scramble" data-text="YAGO">YAGO</span>
+                    <span class="glitch scramble" data-text="IGLESIAS">IGLESIAS</span>
+                    <span><span class="inv scramble">DÍAZ</span> <span class="c">[SE]</span></span>
+                </h1>
+                <p class="hero-cmd"><span class="c">$</span> whoami --verbose<br><span class="d">software engineer en @indra-sistemas, construyendo sistemas de transporte críticos.</span><br><span class="c">$</span> <span class="caret"></span></p>
+            </div>
+            <div class="hero-side">
+                <div class="ascii-wrap"><pre class="ascii" id="ascii" aria-label="Retrato ASCII de Yago"></pre></div>
+                <dl class="kv">
+                    <div><dt>ROLE</dt><dd>software engineer</dd></div>
+                    <div><dt>COMPANY</dt><dd>@indra sistemas</dd></div>
+                    <div><dt>LOCATION</dt><dd>madrid, es</dd></div>
+                    <div class="live"><dt style="color:inherit">STATUS</dt><dd>● abierto a colaboraciones</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- 01 -->
+        <section class="pane" id="sobre-mi">
+            <span class="pane-title">01 about-me.md</span><span class="pane-corner">rw-r--r-- 3.1K</span>
+            <h2 class="big glitch scramble" data-text="Sobre mí">Sobre mí</h2>
+            <div class="about">
+                <div>
+                    <p>A lo largo de mi trayectoria profesional en el campo de la informática, he desarrollado un gran aprecio por el desarrollo de software, encontrando en cada proyecto una oportunidad para aprender y crecer profesionalmente.</p>
+                    <p>Esto me ha llevado a explorar diversas áreas tecnológicas del desarrollo de software, incluyendo el desarrollo front-end, el desarrollo back-end y la integración de sistemas, entre otras. Cada una de estas áreas ha ampliado mis conocimientos y habilidades.</p>
+                    <p>Me motiva la idea de contribuir a proyectos tecnológicos que resuelvan problemas complejos y globales. La oportunidad de trabajar en iniciativas que promuevan la innovación es algo que me resulta profundamente interesante.</p>
+                </div>
+                <table class="ls">
+                    <thead><tr><th>LANGUAGES/</th><th>FRAMEWORKS/</th><th>TOOLS/</th></tr></thead>
+                    <tbody>
+                        <tr><td>python</td><td>react</td><td>docker</td></tr>
+                        <tr><td>c++</td><td>flask</td><td>linux</td></tr>
+                        <tr><td>javascript</td><td>spring boot</td><td>git</td></tr>
+                        <tr><td>typescript</td><td>swiftui</td><td>computer vision</td></tr>
+                        <tr><td>sql</td><td>compose</td><td>blockchain</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 02 -->
+        <section class="pane" id="formacion">
+            <span class="pane-title">02 career.log</span><span class="pane-corner">tail -f</span>
+            <h2 class="big glitch scramble" data-text="Trayectoria">Trayectoria</h2>
+            <div class="tabs" role="tablist">
+                <button class="tab" role="tab" aria-selected="true" data-p="p-work"><kbd>1</kbd>work</button>
+                <button class="tab" role="tab" aria-selected="false" data-p="p-edu"><kbd>2</kbd>education</button>
+                <button class="tab" role="tab" aria-selected="false" data-p="p-other"><kbd>3</kbd>other</button>
+            </div>
+            <div class="panel on" id="p-work" role="tabpanel">
+                <article class="job">
+                    <header><span>@indra-sistemas/role.json</span><span>2024 — presente</span></header>
+                    <h3>Software Engineer</h3><p class="org">Indra Sistemas</p>
+                    <ul class="desc">
+                        <li>Ingeniería de software para sistemas de transporte críticos. Diseño de arquitecturas de alta disponibilidad y tolerancia a fallos.</li>
+                        <li>Implementación de estrategias de escalabilidad y optimización de recursos en entornos complejos.</li>
+                        <li>Liderazgo técnico en equipos ágiles (Scrum), impulsando mejores prácticas de desarrollo y CI/CD.</li>
+                    </ul>
+                    <p class="tags">computer-vision · python · linux · docker · ai</p>
+                </article>
+                <article class="job">
+                    <header><span>@i2a-proyectos/role.json</span><span>2023 — 2025</span></header>
+                    <h3>Frontend Developer</h3><p class="org">I2A Proyectos</p>
+                    <ul class="desc">
+                        <li>Modernización de legado tecnológico migrando interfaces críticas tanto iOS como Android, mejorando la mantenibilidad.</li>
+                        <li>Rediseño integral de la UX/UI, resultando en una navegación más intuitiva y mayor retención de usuarios.</li>
+                        <li>Optimización de rendimiento (Performance Tuning) para asegurar fluidez en dispositivos con recursos limitados.</li>
+                    </ul>
+                    <p class="tags">swift · swiftui · ios · kotlin · compose · android</p>
+                </article>
+            </div>
+            <div class="panel" id="p-edu" role="tabpanel">
+                <article class="job">
+                    <header><span>@universidad-europea/degree.json</span><span>2020 — 2024</span></header>
+                    <h3>Ingeniería Informática</h3><p class="org">Universidad Europea</p>
+                    <ul class="desc">
+                        <li>Enfoque práctico con proyectos complejos anuales abarcando todo el ciclo de vida del software.</li>
+                        <li>TFG: Diseño e implementación de un Gestor de Contraseñas Descentralizado basado en Blockchain.</li>
+                        <li>Sólida base en Algoritmia, Estructuras de Datos, Ciberseguridad, IA y Sistemas Distribuidos.</li>
+                    </ul>
+                    <p class="tags">c++ · python · sql · ai · blockchain · html/css/js</p>
+                </article>
+                <article class="job">
+                    <header><span>@universidad-europea/dam.json</span><span>2018 — 2020</span></header>
+                    <h3>Técnico Superior — DAM</h3><p class="org">Universidad Europea</p>
+                    <ul class="desc">
+                        <li>Formación intensiva orientada a la industria y mejores prácticas de desarrollo.</li>
+                        <li>Desarrollo de competencias transversales: trabajo en equipo, gestión de tiempos y resolución de conflictos.</li>
+                        <li>Especialización en ecosistemas Móviles (Android/iOS), Web Full-Stack y administración de Linux.</li>
+                    </ul>
+                    <p class="tags">java · android · linux · html/css</p>
+                </article>
+            </div>
+            <div class="panel" id="p-other" role="tabpanel">
+                <article class="job">
+                    <header><span>@udemy-mastermind/courses.log</span><span>2020 — presente</span></header>
+                    <h3>Cursos / I+D</h3><p class="org">Formación online</p>
+                    <ul class="desc"><li>Smart Contracts with Solidity.</li><li>Ethical Hacking.</li><li>Advanced Python.</li><li>Network auditing.</li></ul>
+                    <p class="tags">solidity · ethical-hacking · networks</p>
+                </article>
+                <article class="job">
+                    <header><span>@personal/trading.log</span><span>2021</span></header>
+                    <h3>Trading Financiero</h3><p class="org">Autoformación</p>
+                    <ul class="desc">
+                        <li>Aplicación de modelos matemáticos y estadísticos en mercados reales.</li>
+                        <li>Análisis técnico y fundamental avanzado, gestión de riesgo y psicotrading.</li>
+                    </ul>
+                    <p class="tags">finance · macroeconomics · crypto</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 03 -->
+        <section class="pane" id="proyectos">
+            <span class="pane-title">03 projects/</span><span class="pane-corner">ls -la</span>
+            <h2 class="big glitch scramble" data-text="Proyectos">Proyectos</h2>
+
+            <article class="proj">
+                <span class="proj-id">001</span>
+                <a class="proj-shot" href="https://yagoid.github.io/noteflow/" target="_blank" rel="noopener"><img src="../img/noteflow-editor.png" alt="NoteFlow"></a>
+                <div class="proj-info">
+                    <h3 class="glitch" data-text="NoteFlow">NoteFlow</h3>
+                    <p class="meta"><b>TYPE</b> desktop app · cli · oauth sync<br><b>STACK</b> electron · typescript · node · github oauth<br><b>YEAR</b> 2025</p>
+                    <p>Aplicación de notas keyboard-first para Windows y Linux pensada para desarrolladores: editor markdown, sticky notes flotantes, grupos con deadlines, notas cifradas y sincronización privada con GitHub. Incluye una CLI standalone y se integra como skill para agentes de IA.</p>
+                    <div class="links"><a class="lnk" href="https://yagoid.github.io/noteflow/" target="_blank" rel="noopener">web ↗</a><a class="lnk" href="https://github.com/yagoid/noteflow" target="_blank" rel="noopener">github ↗</a><a class="lnk" href="https://github.com/yagoid/noteflow/releases/latest" target="_blank" rel="noopener">download ↗</a></div>
+                </div>
+            </article>
+            <article class="proj">
+                <span class="proj-id">002</span>
+                <a class="proj-shot" href="https://yagoid.es/keychain/" target="_blank" rel="noopener"><img src="../img/keychain.png" alt="Keychain"></a>
+                <div class="proj-info">
+                    <h3 class="glitch" data-text="Keychain">Keychain</h3>
+                    <p class="meta"><b>TYPE</b> web · blockchain<br><b>STACK</b> react · flask · python · aes256 · kdf<br><b>YEAR</b> 2024</p>
+                    <p>Gestor de contraseñas de alta seguridad sobre una Blockchain privada implementada desde cero. Utiliza KDF y cifrado AES-256 para garantizar integridad y confidencialidad, eliminando puntos únicos de fallo.</p>
+                    <div class="links"><a class="lnk" href="https://yagoid.es/keychain/" target="_blank" rel="noopener">app ↗</a><a class="lnk" href="https://github.com/yagoid/Keychain" target="_blank" rel="noopener">github ↗</a><a class="lnk" href="../documentos/Memoria TFG Keychain.pdf" target="_blank">memoria.pdf ↗</a></div>
+                </div>
+            </article>
+            <article class="proj">
+                <span class="proj-id">003</span>
+                <a class="proj-shot" href="https://yagoid.github.io/watchdog/" target="_blank" rel="noopener"><img src="../img/watchdog.png" alt="Watchdog"></a>
+                <div class="proj-info">
+                    <h3 class="glitch" data-text="Watchdog">Watchdog</h3>
+                    <p class="meta"><b>TYPE</b> security · behavioral monitoring<br><b>STACK</b> rust · windows etw · authenticode<br><b>YEAR</b> 2026</p>
+                    <p>Monitorización de seguridad conductual en tiempo real para Windows vía ETW, con 13 detectores heurísticos y baselines aprendidos en runtime, sin firmas. UI interactiva en terminal y modo servicio.</p>
+                    <div class="links"><a class="lnk" href="https://yagoid.github.io/watchdog/" target="_blank" rel="noopener">web ↗</a><a class="lnk" href="https://github.com/yagoid/watchdog" target="_blank" rel="noopener">github ↗</a></div>
+                </div>
+            </article>
+
+            <div class="repos">
+                <div class="repos-h"><span>NAME</span><span>DESCRIPTION</span><span>STACK</span><span></span></div>
+                <a class="repo" href="https://github.com/yagoid/EasyTable" target="_blank" rel="noopener"><b>easytable/</b><span>Reservas inteligentes IoT con métricas ambientales en tiempo real.</span><span class="t">c++ esp32 iot</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/Meraki" target="_blank" rel="noopener"><b>meraki-android/</b><span>Android nativa para revitalizar el comercio local con geolocalización.</span><span class="t">java android firebase</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/MachineLearning" target="_blank" rel="noopener"><b>machine-learning/</b><span>Predicción de insuficiencia cardíaca con modelos de ML.</span><span class="t">python jupyter kaggle</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/compilador-python" target="_blank" rel="noopener"><b>python-compiler/</b><span>Compilador de un subconjunto de Python: léxico, sintáctico, semántico.</span><span class="t">c assembly yacc</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/smart-contracts" target="_blank" rel="noopener"><b>smart-contracts/</b><span>Smart Contracts auditables desplegados en testnets.</span><span class="t">solidity ethereum</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/SafeJail" target="_blank" rel="noopener"><b>safejail/</b><span>Seguridad y gestión biométrica para instituciones penitenciarias.</span><span class="t">java eclipse db</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/octansNFTs" target="_blank" rel="noopener"><b>octans-nfts/</b><span>DApp para crear y comerciar NFTs sobre Ethereum.</span><span class="t">ethereum react solidity</span><span>↗</span></a>
+                <a class="repo" href="https://github.com/yagoid/NutriLog" target="_blank" rel="noopener"><b>nutrilog/</b><span>Analizador de recetas con IA desde vídeos de YouTube.</span><span class="t">angular flask ts</span><span>↗</span></a>
+            </div>
+        </section>
+
+        <!-- 04 -->
+        <section class="pane contact" id="contacto">
+            <span class="pane-title">04 contact.sh</span><span class="pane-corner">chmod +x</span>
+            <h2 class="big glitch scramble" data-text="¿Y ahora?">¿Y ahora?</h2>
+            <p class="contact-cmd"><span class="c">$</span> mail <a href="mailto:yago.igle@gmail.com">yago.igle@gmail.com</a></p>
+            <p>Mi bandeja de entrada siempre está abierta para nuevas oportunidades, dudas técnicas o simplemente saludar. Haré todo lo posible por responder.</p>
+            <button class="yank" id="yank">[ yy ] copiar email</button>
+        </section>
+
+        <footer>$ Diseñado y construido por Yago Iglesias Díaz · PROTOTIPO 02 / VOLCADO · <a href="index.html">← prototipos</a></footer>
+    </main>
+
+    <div class="status" aria-hidden="true">
+        <span class="mode">NORMAL</span>
+        <span class="path" id="st-path">~/</span>
+        <span class="bar" id="st-bar">[░░░░░░░░░░░░░░░░] 0%</span>
+        <span class="clock" id="st-clock">--:--:--</span>
+    </div>
+
+    <script>
+        (() => {
+            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const GLYPHS = '█▓▒░#@%&$*+=-:/\\|<>?!01';
+            const rnd = s => s[Math.floor(Math.random() * s.length)];
+
+            /* ---------- Descifrado de texto ---------- */
+            function scramble(el, dur = 600) {
+                if (reduce || el.dataset.busy) return;
+                const final = el.dataset.final || (el.dataset.final = el.textContent);
+                el.dataset.busy = 1;
+                const t0 = performance.now();
+                (function tick(t) {
+                    const p = Math.min(1, (t - t0) / dur);
+                    const fixed = Math.floor(p * final.length);
+                    el.textContent = [...final].map((ch, i) => i < fixed || ch === ' ' ? ch : rnd(GLYPHS)).join('');
+                    if (p < 1) setTimeout(() => requestAnimationFrame(tick), 40);
+                    else { el.textContent = final; delete el.dataset.busy; }
+                })(t0);
+            }
+
+            /* ---------- Arranque ---------- */
+            const boot = document.getElementById('boot');
+            const log = document.getElementById('boot-log');
+            const lines = [
+                'YAGO-BIOS v3.2026 — (c) Yago Iglesias Díaz',
+                'checking memory ............ 640K OK',
+                'mounting /dev/portfolio .... <span class="ok">OK</span>',
+                'loading about-me.md ........ <span class="ok">OK</span>',
+                'loading career.log ......... <span class="ok">OK</span>',
+                'loading projects/ [3+8] .... <span class="ok">OK</span>',
+                'spawning shell ............. <span class="ok">OK</span>',
+                '> exec portfolio --brutal'
+            ];
+            let bootDone = false;
+            function endBoot() {
+                if (bootDone) return; bootDone = true;
+                boot.classList.add('gone');
+                document.querySelectorAll('.hero .scramble').forEach((el, i) => setTimeout(() => scramble(el, 700), i * 120));
+                renderAscii();
+            }
+            if (reduce) endBoot();
+            else {
+                lines.forEach((l, i) => setTimeout(() => { if (!bootDone) log.innerHTML += l + '<br>'; }, 90 + i * 120));
+                setTimeout(endBoot, 90 + lines.length * 120 + 250);
+                boot.addEventListener('click', endBoot);
+                addEventListener('keydown', endBoot, { once: true });
+            }
+
+            /* ---------- Retrato ASCII ---------- */
+            function renderAscii() {
+                const pre = document.getElementById('ascii');
+                const img = new Image();
+                img.src = '../img/foto_yago.jpg';
+                img.onload = () => {
+                    const cols = 72, rows = 64;
+                    const cv = document.createElement('canvas');
+                    cv.width = cols; cv.height = rows;
+                    const ctx = cv.getContext('2d');
+                    // recorte centrado en la cara, respetando la proporción de la celda (4.2×7 px)
+                    const sw = img.width * 0.66, sh = Math.min(img.height, sw * (rows * 7) / (cols * 4.2));
+                    ctx.drawImage(img, (img.width - sw) / 2, img.height * 0.04, sw, sh, 0, 0, cols, rows);
+                    let data;
+                    try { data = ctx.getImageData(0, 0, cols, rows).data; }
+                    catch (e) { // lienzo "contaminado" (abierto como file://): imagen con filtro
+                        pre.replaceWith(Object.assign(img, { className: 'ascii-fallback', alt: 'Yago Iglesias' }));
+                        return;
+                    }
+                    const ramp = ' .:-=+*#%@';
+                    // luminancia normalizada (percentiles 2–98) para sacar detalle a la cara
+                    const lum = [];
+                    for (let k = 0; k < data.length; k += 4) lum.push((0.3 * data[k] + 0.59 * data[k + 1] + 0.11 * data[k + 2]) / 255);
+                    const sorted = [...lum].sort((a, b) => a - b);
+                    const lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.floor(sorted.length * 0.98)];
+                    const out = [];
+                    for (let y = 0; y < rows; y++) {
+                        let row = '';
+                        for (let x = 0; x < cols; x++) {
+                            let l = (lum[y * cols + x] - lo) / (hi - lo || 1);
+                            l = Math.pow(Math.min(1, Math.max(0, l)), 1.3);
+                            row += ramp[Math.floor(l * (ramp.length - 1))];
+                        }
+                        out.push(row);
+                    }
+                    if (reduce) { pre.textContent = out.join('\n'); return; }
+                    // escaneo línea a línea
+                    let r = 0;
+                    (function scan() {
+                        r += 3;
+                        pre.textContent = out.slice(0, r).join('\n') + (r < rows ? '\n' + rnd(GLYPHS).repeat(cols) : '');
+                        if (r < rows) setTimeout(scan, 30);
+                    })();
+                };
+            }
+
+            /* ---------- Paneles: entrada CRT + descifrado ----------
+               Un panel recortado entero con clip-path no "intersecta", y un
+               salto de scroll puede pasar por encima de él: se comprueba en
+               cada scroll si su borde superior ya ha entrado en pantalla. */
+            const panes = [...document.querySelectorAll('.pane')];
+            function revealPane(p) {
+                if (p.classList.contains('in')) return;
+                p.classList.add('in');
+                p.querySelectorAll('.scramble').forEach(el => scramble(el, 650));
+            }
+            function checkPanes() {
+                panes.forEach(p => { if (p.getBoundingClientRect().top < innerHeight * 0.85) revealPane(p); });
+            }
+
+            /* ---------- Proceso activo + línea de estado ---------- */
+            const procs = [...document.querySelectorAll('.proc')];
+            const sections = procs.map(p => document.querySelector(p.getAttribute('href')));
+            const stPath = document.getElementById('st-path'), stBar = document.getElementById('st-bar');
+            let current = 0;
+            function onScroll() {
+                checkPanes();
+                const max = document.documentElement.scrollHeight - innerHeight;
+                const pct = max > 0 ? scrollY / max : 0;
+                const N = 16, f = Math.round(pct * N);
+                stBar.textContent = '[' + '█'.repeat(f) + '░'.repeat(N - f) + '] ' + String(Math.round(pct * 100)).padStart(3, ' ') + '%';
+                let idx = 0;
+                sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) idx = i; });
+                if (idx !== current || !procs[idx].classList.contains('active')) {
+                    current = idx;
+                    procs.forEach((p, i) => p.classList.toggle('active', i === idx));
+                    stPath.textContent = procs[idx].dataset.path;
+                }
+                // "uso de CPU" de cada proceso = cuánto de su sección se ve
+                sections.forEach((s, i) => {
+                    const r = s.getBoundingClientRect();
+                    const vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / innerHeight;
+                    const n = Math.round(vis * 4);
+                    procs[i].querySelector('.bar').textContent = '█'.repeat(n) + '░'.repeat(4 - n);
+                });
+            }
+            addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            /* ---------- Salto de sección: barrido de barras ---------- */
+            const wipe = document.getElementById('wipe');
+            wipe.innerHTML = Array.from({ length: 12 }, (_, k) => `<i style="--k:${k}"></i>`).join('');
+            function go(i) {
+                const target = sections[Math.max(0, Math.min(sections.length - 1, i))];
+                if (reduce) { target.scrollIntoView(); return; }
+                wipe.classList.remove('run'); void wipe.offsetWidth; wipe.classList.add('run');
+                setTimeout(() => {
+                    target.scrollIntoView({ behavior: 'instant' });
+                    if (target.classList.contains('pane')) revealPane(target);
+                    target.querySelectorAll('.scramble').forEach(el => scramble(el, 500));
+                }, 230);
+            }
+            procs.forEach((p, i) => p.addEventListener('click', ev => { ev.preventDefault(); go(i); }));
+
+            /* ---------- Pestañas con "carga" ---------- */
+            const tabs = [...document.querySelectorAll('.tab')];
+            function selectTab(t) {
+                tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('on', 'loading'));
+                const panel = document.getElementById(t.dataset.p);
+                if (reduce) { panel.classList.add('on'); return; }
+                const holder = document.createElement('div');
+                holder.className = 'panel loading';
+                panel.before(holder);
+                let n = 0;
+                const iv = setInterval(() => {
+                    n++;
+                    holder.textContent = 'cat ' + t.textContent.slice(1) + ' ' + '▒'.repeat(n) + '░'.repeat(6 - n);
+                    if (n >= 6) { clearInterval(iv); holder.remove(); panel.classList.add('on'); }
+                }, 45);
+            }
+            tabs.forEach(t => t.addEventListener('click', () => selectTab(t)));
+
+            /* ---------- Teclado: j/k secciones, 1-3 pestañas ---------- */
+            addEventListener('keydown', e => {
+                if (!bootDone || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === 'j') go(current + 1);
+                if (e.key === 'k') go(current - 1);
+                if (['1', '2', '3'].includes(e.key)) selectTab(tabs[+e.key - 1]);
+            });
+
+            /* ---------- Cursor de bloque en rejilla de 12×22 ---------- */
+            const block = document.getElementById('block');
+            addEventListener('pointermove', e => {
+                const x = Math.floor(e.clientX / 12) * 12, y = Math.floor(e.clientY / 22) * 22;
+                block.style.opacity = 1;
+                block.style.transform = `translate(${x}px, ${y}px)`;
+            });
+
+            /* ---------- Reloj + copiar ---------- */
+            const clock = document.getElementById('st-clock');
+            setInterval(() => clock.textContent = new Date().toLocaleTimeString('es-ES'), 1000);
+            const yank = document.getElementById('yank');
+            yank.addEventListener('click', () => {
+                navigator.clipboard?.writeText('yago.igle@gmail.com');
+                yank.textContent = '[ 1 línea copiada ]';
+                setTimeout(() => yank.textContent = '[ yy ] copiar email', 1600);
+            });
+        })();
+    </script>
+</body>
+
+</html>

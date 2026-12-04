@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Prototipos brutalistas · Portfolio Yago Iglesias</title>
+    <link rel="icon" href="../img/yago_logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&family=Big+Shoulders+Display:wght@900&family=VT323&family=Archivo:wdth,wght@62..125,900&display=swap" rel="stylesheet">
+    <style>
+        :root { --ink: #0A0A0A; --paper: #EDEAE3; --coral: #F1523F; --lime: #C6F432; --b: 3px solid var(--ink); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--paper); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.5; }
+        header { border-bottom: var(--b); padding: 24px; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+        h1 { font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 900; font-size: clamp(56px, 10vw, 150px); line-height: .8; text-transform: uppercase; }
+        header p { max-width: 52ch; }
+        header a { font-weight: 800; }
+        ol { list-style: none; }
+        li a {
+            display: grid; grid-template-columns: 120px 1fr 1.4fr 60px; align-items: center; gap: 24px;
+            border-bottom: var(--b); padding: 22px 24px; text-decoration: none; color: inherit;
+            transition: background .08s steps(1), color .08s steps(1);
+        }
+        .n { font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 900; font-size: 84px; line-height: .8; }
+        .name { font-size: clamp(40px, 5vw, 72px); line-height: .9; text-transform: uppercase; }
+        .d1 .name { font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 900; }
+        .d2 .name { font-family: 'VT323', monospace; }
+        .d3 .name { font-family: 'Archivo', sans-serif; font-weight: 900; font-variation-settings: 'wdth' 125; font-size: clamp(32px, 4vw, 60px); }
+        .go { font-size: 40px; font-weight: 800; text-align: right; }
+        .d1:hover { background: var(--ink); color: var(--paper); }
+        .d2:hover { background: #000; color: #F2F2F2; }
+        .d2:hover .name { color: var(--coral); }
+        .d3:hover { background: var(--coral); }
+        .d3:hover .name { background: var(--lime); }
+        li a:hover .go { transform: translateX(8px); }
+        footer { padding: 18px 24px; font-size: 13px; }
+        kbd { font-family: inherit; border: 2px solid var(--ink); padding: 0 4px; }
+        @media (max-width: 760px) { li a { grid-template-columns: 1fr; gap: 8px; } .go { display: none; } }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Prototipos<br>brutalistas</h1>
+        <p>Tres direcciones para llevar el portfolio a un brutalismo más radical, con animaciones brutalistas durante la navegación. Todas usan el contenido real y respetan <code>prefers-reduced-motion</code>. <a href="../index.html">← portfolio actual</a></p>
+    </header>
+    <ol>
+        <li><a class="d1" href="01-hormigon.html"><span class="n">01</span><span class="name">Hormigón</span><span>Brutalismo suizo claro: papel crudo, rejilla de 12 columnas visible (tecla <kbd>G</kbd>), bordes de 3px, sombras sólidas que se "pulsan", persiana coral al cambiar de sección y entradas a golpes con <code>steps()</code>.</span><span class="go">→</span></a></li>
+        <li><a class="d2" href="02-volcado.html"><span class="n">02</span><span class="name">Volcado</span><span>Terminal brutal en negro puro: arranque tipo BIOS, barra lateral estilo htop, línea de estado vim, retrato ASCII, texto que se descifra, glitch por cortes, capturas a 1 bit y navegación con <kbd>j</kbd>/<kbd>k</kbd>.</span><span class="go">→</span></a></li>
+        <li><a class="d3" href="03-cartel.html"><span class="n">03</span><span class="name">Cartel</span><span>Póster neo-brutal a bloques de color: tipografía variable que se estira con el scroll, pegatinas arrastrables, cintas inclinadas a velocidad del scroll, proyectos en carrusel horizontal anclado y entradas tipo sello.</span><span class="go">→</span></a></li>
+    </ol>
+    <footer>prototypes/ · sólo exploración de diseño, no enlazado desde el sitio · tarea sfdcr</footer>
+</body>
+
+</html>
