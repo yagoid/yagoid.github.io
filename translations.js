@@ -13,8 +13,6 @@ const translations = {
         meta_role_val: "ingeniero de software",
         meta_company: "EMPRESA",
         meta_location: "UBICACIÓN",
-        meta_status: "ESTADO",
-        meta_status_val: "construyendo sistemas críticos de transporte",
         meta_open: "abierto a colaboraciones",
 
         // Section paths
@@ -129,8 +127,6 @@ const translations = {
         meta_role_val: "software engineer",
         meta_company: "COMPANY",
         meta_location: "LOCATION",
-        meta_status: "STATUS",
-        meta_status_val: "building critical transport systems",
         meta_open: "open to collaborations",
 
         // Section paths

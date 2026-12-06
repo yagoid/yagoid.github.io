@@ -6,6 +6,11 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yago Iglesias · Software Engineer</title>
+    <!-- Blueprint motion gate: set before first paint -->
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('bp-motion');
+        document.documentElement.classList.add('bp-js');
+    </script>
     <link rel="icon" href="img/yago_logo.svg">
 
     <!-- FONTS: JetBrains Mono (structural) + Inter Tight (long body only) -->
@@ -28,6 +33,16 @@
 
     <!-- SPLASH -->
     <div class="splash" id="splash">
+        <div class="bp-splash" aria-hidden="true">
+            <span class="bp-splash-x"></span>
+            <span class="bp-splash-y"></span>
+            <span class="bp-splash-c bp-splash-tl">┌</span>
+            <span class="bp-splash-c bp-splash-tr">┐</span>
+            <span class="bp-splash-c bp-splash-bl">└</span>
+            <span class="bp-splash-c bp-splash-br">┘</span>
+            <span class="bp-splash-dim">sheet <b class="bp-splash-w">0000</b> × <b class="bp-splash-h">0000</b></span>
+            <span class="bp-splash-ref">ref · yid-portfolio · rev 3</span>
+        </div>
         <div class="splash-inner">
             <svg version="1.0" xmlns="http://www.w3.org/2000/svg" width="120pt" height="120pt"
                 viewBox="0 0 264.000000 241.000000" preserveAspectRatio="xMidYMid meet" id="splash-logo-svg">
@@ -50,7 +65,7 @@
             </svg>
             <p class="splash-line">
                 <span class="splash-prompt">&gt;</span>
-                <span class="splash-typed">initializing portfolio_v3</span><span class="caret">▌</span>
+                <span class="splash-typed bp-type" style="--n:25">initializing portfolio_v3</span><span class="caret">▌</span>
             </p>
         </div>
     </div>
@@ -160,10 +175,6 @@
                     <div class="meta-block">
                         <span class="meta-key" data-lang="meta_location">LOCATION</span>
                         <span class="meta-val">madrid, es</span>
-                    </div>
-                    <div class="meta-block">
-                        <span class="meta-key" data-lang="meta_status">STATUS</span>
-                        <span class="meta-val" data-lang="meta_status_val">building critical transport systems</span>
                     </div>
                     <div class="meta-block meta-availability">
                         <span class="meta-dot"></span>
@@ -734,7 +745,6 @@
     </footer>
 
     <!-- LIBS -->
-    <script src="https://unpkg.com/scrollreveal"></script>
     <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 
