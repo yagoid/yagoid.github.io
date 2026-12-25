@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v6.4.8"><script>
+    (function () { //Evita un flasheo al cambiar de tema
+      try {
+        var stored = localStorage.getItem("thegarage-theme");
+        var theme = stored === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script><meta name="robots" content="noindex"><link rel="canonical" href="https://yagoidz.dev/thegarage/en/404/"><link rel="alternate" hreflang="es" href="https://yagoidz.dev/thegarage/404/"><link rel="alternate" hreflang="en" href="https://yagoidz.dev/thegarage/en/404/"><link rel="alternate" hreflang="x-default" href="https://yagoidz.dev/thegarage/404/"><link rel="icon" type="image/svg+xml" href="/thegarage/favicon.svg"><title>Page not found · THE/GARAGE</title><meta name="description" content="An editorial archive of every car ever built. Specs, photography, interiors. No noise."><meta property="og:title" content="Page not found · THE/GARAGE"><meta property="og:description" content="An editorial archive of every car ever built. Specs, photography, interiors. No noise."><meta property="og:type" content="website"><meta property="og:url" content="https://yagoidz.dev/thegarage/en/404/"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/thegarage/_astro/Base.rAYmnqHq.css"><style>.not-found[data-astro-cid-5foz77do]{min-height:70vh;display:grid;align-content:center;justify-items:center;gap:16px;padding:60px 20px;text-align:center;color:var(--ink-mid)}.code[data-astro-cid-5foz77do]{font:700 clamp(120px,26vw,340px) / .85 var(--font-display);letter-spacing:-.02em;color:var(--ink)}h1[data-astro-cid-5foz77do]{font:600 clamp(28px,4vw,44px) / 1 var(--font-display);color:var(--ink)}.links[data-astro-cid-5foz77do]{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+</style></head> <body> <div class="app-shell"> <div class="grain"></div> <nav class="top-nav" data-astro-cid-ugcunkw7> <a class="logo" href="/thegarage/en/" data-astro-cid-ugcunkw7> <span class="dot" data-astro-cid-ugcunkw7></span>
+THE/GARAGE
+</a> <div class="nav-links" data-astro-cid-ugcunkw7> <a href="/thegarage/en/archive" class data-astro-cid-ugcunkw7> Archive </a><a href="/thegarage/en/marques" class data-astro-cid-ugcunkw7> Brands </a><a href="/thegarage/en/editorial" class data-astro-cid-ugcunkw7> Editorial </a><a href="/thegarage/en/compare" class data-astro-cid-ugcunkw7> Compare </a> </div> <div class="right-tools" data-astro-cid-ugcunkw7> <div class="lang-switch" role="group" aria-label="Language" data-astro-cid-ugcunkw7> <a href="/thegarage/404/" class="lang " hreflang="es" aria-current="false" data-astro-cid-ugcunkw7>ES</a> <span class="sep" data-astro-cid-ugcunkw7>·</span> <a href="/thegarage/en/404/" class="lang active" hreflang="en" aria-current="true" data-astro-cid-ugcunkw7>EN</a> </div> <button class="icon-btn theme-toggle" type="button" title="Switch theme" aria-label="Switch theme" aria-pressed="false" data-theme-toggle data-astro-cid-ugcunkw7> <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-ugcunkw7> <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" data-astro-cid-ugcunkw7></path> </svg> <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-ugcunkw7> <circle cx="12" cy="12" r="4" data-astro-cid-ugcunkw7></circle> <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" data-astro-cid-ugcunkw7></path> </svg> </button>  <a class="icon-btn" href="/thegarage/en/account" title="Saved" aria-label="Saved" data-astro-cid-ugcunkw7> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-ugcunkw7> <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" data-astro-cid-ugcunkw7></path> </svg> </a> <a class="icon-btn" href="/thegarage/en/account" title="Account" aria-label="Account" data-astro-cid-ugcunkw7> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-astro-cid-ugcunkw7> <circle cx="12" cy="8" r="4" data-astro-cid-ugcunkw7></circle><path d="M4 21a8 8 0 0 1 16 0" data-astro-cid-ugcunkw7></path> </svg> </a>  </div> </nav>  <script>
+  (function () {
+    var root = document.documentElement;
+    var button = document.querySelector("[data-theme-toggle]");
+    var storageKey = "thegarage-theme";
+
+    if (!button) return;
+
+    function getTheme() {
+      return root.dataset.theme === "dark" ? "dark" : "light";
+    }
+
+    function syncButton() {
+      button.setAttribute("aria-pressed", String(getTheme() === "dark"));
+    }
+
+    button.addEventListener("click", function () {
+      var next = getTheme() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+
+      try {
+        localStorage.setItem(storageKey, next);
+      } catch {}
+
+      syncButton();
+    });
+
+    syncButton();
+  })();
+</script> <main data-screen-label="Page not found">  <section class="not-found" data-astro-cid-5foz77do> <p class="code" aria-hidden="true" data-astro-cid-5foz77do>404</p> <h1 data-astro-cid-5foz77do>Page not found</h1> <p data-astro-cid-5foz77do>This page doesn&#39;t exist or has moved.</p> <div class="links" data-astro-cid-5foz77do> <a class="chip active" href="/thegarage/en/archive" data-astro-cid-5foz77do>Browse the archive</a> <a class="chip" href="/thegarage/en/" data-astro-cid-5foz77do>Go to the home page</a> </div> </section>  </main> <footer class="foot"> <div class="left">© 2026 THE/GARAGE — VOL.04</div> <div class="center">An archive of every car ever built.</div> <div class="right">v.0.5.0</div> </footer> </div> </body></html>
