@@ -1,0 +1,1 @@
+import{m as n}from"./search.DA7s68IH.js";const a=document.querySelector("#marques-search"),t=[...document.querySelectorAll(".brand-card")],r=document.querySelector(".marques-empty"),c=()=>{for(const e of t)e.hidden=!n(e.dataset.search,a.value);r.textContent=t.every(e=>e.hidden)?r.dataset.text:""};a.addEventListener("input",c);c();

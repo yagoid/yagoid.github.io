@@ -1,0 +1,1 @@
+function t(e){return e.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}function a(e,r){return t(r).split(" ").every(n=>` ${e}`.includes(` ${n}`))}export{a as m};
